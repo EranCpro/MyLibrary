@@ -125,54 +125,12 @@ public class MainActivity extends AppCompatActivity {
         btnLoad.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                tvStatus.setText("Loading...");
-
-                db.collection("books").document("current").get()
-                        .addOnSuccessListener(new OnSuccessListener<DocumentSnapshot>() {
-                            @Override
-                            public void onSuccess(DocumentSnapshot doc) {
-
-                                if (!doc.exists()) {
-                                    tvStatus.setText("No books saved yet");
-                                    return;
-                                }
-
-                                etBook.setText(doc.getString("title"));
-                                etAuthor.setText(doc.getString("author"));
-                                tvStatus.setText("Loaded from the cloud");
-
-                                Long pages = doc.getLong("pages");
-                                Long pagesRead = doc.getLong("pagesRead");
-
-                                if (pages != null) {
-                                    etPages.setText(String.valueOf(pages));
-                                } else {
-                                    etPages.setText("");
-                                }
-
-                                if (pagesRead != null) {
-                                    etRead.setText(String.valueOf(pagesRead));
-                                } else {
-                                    etRead.setText("0");
-                                }
-
-                                if (pages != null && pagesRead != null) {
-                                    updateProgressStatus(pagesRead.intValue(), pages.intValue());
-                                }
-
-                            }
-                        })
-                        .addOnFailureListener(new OnFailureListener() {
-                            @Override
-                            public void onFailure(@NonNull Exception e) {
-                                tvStatus.setText("Loading failed: " + e.getMessage());
-                            }
-                        });
+                loadBook();
             }
         });
 
 
-
+        loadBook();
 
     }
 
@@ -186,5 +144,52 @@ public class MainActivity extends AppCompatActivity {
         } else {
             tvStatus.setText("קראת " + pagesRead + " מתוך " + totalPages + " עמודים (" + percent + "%)");
         }
+    }
+
+    private void loadBook()
+    {
+        tvStatus.setText("Loading...");
+
+        db.collection("books").document("current").get()
+                .addOnSuccessListener(new OnSuccessListener<DocumentSnapshot>() {
+                    @Override
+                    public void onSuccess(DocumentSnapshot doc) {
+
+                        if (!doc.exists()) {
+                            tvStatus.setText("No books saved yet");
+                            return;
+                        }
+
+                        etBook.setText(doc.getString("title"));
+                        etAuthor.setText(doc.getString("author"));
+                        tvStatus.setText("Loaded from the cloud");
+
+                        Long pages = doc.getLong("pages");
+                        Long pagesRead = doc.getLong("pagesRead");
+
+                        if (pages != null) {
+                            etPages.setText(String.valueOf(pages));
+                        } else {
+                            etPages.setText("");
+                        }
+
+                        if (pagesRead != null) {
+                            etRead.setText(String.valueOf(pagesRead));
+                        } else {
+                            etRead.setText("0");
+                        }
+
+                        if (pages != null && pagesRead != null) {
+                            updateProgressStatus(pagesRead.intValue(), pages.intValue());
+                        }
+
+                    }
+                })
+                .addOnFailureListener(new OnFailureListener() {
+                    @Override
+                    public void onFailure(@NonNull Exception e) {
+                        tvStatus.setText("Loading failed: " + e.getMessage());
+                    }
+                });
     }
 }
