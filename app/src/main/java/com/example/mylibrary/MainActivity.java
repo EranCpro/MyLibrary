@@ -1,5 +1,6 @@
 package com.example.mylibrary;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
@@ -16,6 +17,7 @@ import androidx.core.view.WindowInsetsCompat;
 
 import com.google.android.gms.tasks.OnFailureListener;
 import com.google.android.gms.tasks.OnSuccessListener;
+import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 
@@ -27,6 +29,7 @@ public class MainActivity extends AppCompatActivity {
     FirebaseFirestore db;
     EditText etBook, etAuthor, etPages, etRead;
     TextView tvStatus;
+    String uid;
 
 
     @Override
@@ -42,9 +45,8 @@ public class MainActivity extends AppCompatActivity {
 
 
 
-
-
         db = FirebaseFirestore.getInstance();
+        uid = FirebaseAuth.getInstance().getCurrentUser().getUid();
 
         etBook = findViewById(R.id.etBook);
         etAuthor = findViewById(R.id.etAuthor);
@@ -103,7 +105,7 @@ public class MainActivity extends AppCompatActivity {
 
                 tvStatus.setText("saving...");
 
-                db.collection("books").document("current").set(book)
+                db.collection("users").document(uid).set(book)
                         .addOnSuccessListener(new OnSuccessListener<Void>() {
                             @Override
                             public void onSuccess(Void unused) {
@@ -129,6 +131,17 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
+        Button btnLogout = findViewById(R.id.btnLogout);
+        btnLogout.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                FirebaseAuth.getInstance().signOut();
+                Intent intent = new Intent(MainActivity.this, LoginActivity.class);
+                startActivity(intent);
+                finish();
+            }
+        });
+
 
         loadBook();
 
@@ -150,7 +163,7 @@ public class MainActivity extends AppCompatActivity {
     {
         tvStatus.setText("Loading...");
 
-        db.collection("books").document("current").get()
+        db.collection("users").document(uid).get()
                 .addOnSuccessListener(new OnSuccessListener<DocumentSnapshot>() {
                     @Override
                     public void onSuccess(DocumentSnapshot doc) {
